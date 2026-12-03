@@ -1,7 +1,7 @@
 name: Check for new Rubies in ruby-build
 on:
   schedule:
-  - cron: '42 * * * *'
+  - cron: '42,12 * * * *'
   workflow_dispatch:
 
 jobs:
