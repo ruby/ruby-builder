@@ -3,9 +3,18 @@ on:
   schedule:
   - cron: '12,42 * * * *'
   workflow_dispatch:
+  discussion_comment:
+    types: [created]
 
 jobs:
   check_new_releases:
+    # Allowlisted users can trigger this by commenting /check-new-releases on the trigger discussion:
+    # https://github.com/ruby/ruby-builder/discussions/33
+    if: >-
+      github.event_name != 'discussion_comment' ||
+      (github.event.discussion.number == 33 &&
+       startsWith(github.event.comment.body, '/check-new-releases') &&
+       contains(fromJSON('["eregon","headius", "nirvdrum"]'), github.event.comment.user.login))
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
