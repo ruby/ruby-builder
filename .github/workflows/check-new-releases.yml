@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
   discussion_comment:
     types: [created]
+concurrency:
+  group: check-new-releases
+  cancel-in-progress: false
 
 jobs:
   check_new_releases:
