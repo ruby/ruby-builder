@@ -16,10 +16,14 @@ file = ".github/workflows/build.yml"
 lines = File.readlines(file)
 
 unix = lines.find { |line| line.include?('ruby: ') }
+exclude = lines.find { |line| line.match?(/^        exclude: /) }
 windows = lines.find { |line| line.include?('jruby-version: ') }
-raise unless unix && windows
+raise unless unix && exclude && windows
 
 unix.sub!(/ruby: .+/, "ruby: [#{versions.join(', ')}]")
+# TruffleRuby no longer supports macOS Intel
+excludes = versions.grep(/^truffleruby/).map { |v| "{ os: macos-15-intel, ruby: #{v} }" }
+exclude.sub!(/exclude: .+/, "exclude: [#{excludes.join(', ')}]")
 if jruby
   windows.sub!(/jruby-version: .+/, "jruby-version: [#{versions.map { |v| v.delete_prefix('jruby-') }.join(', ')}]")
 end
